@@ -18,6 +18,17 @@ SERVER_PARAMS = StdioServerParameters(
 )
 
 async def call_mcp_tool(session: ClientSession, tool_name: str, arguments: dict) -> str:
+    """Invoke a single MCP tool by name and return its text result.
+
+    Args:
+        session: Active MCP client session.
+        tool_name: Name of the MCP tool to call.
+        arguments: Keyword arguments to pass to the tool.
+
+    Returns:
+        The text content from the tool's response.
+    """
+    
     logger.info(f"[Orchestrator] Calling MCP tool: {tool_name}({arguments})")
     
     result = await session.call_tool(tool_name, arguments)
@@ -28,6 +39,17 @@ async def call_mcp_tool(session: ClientSession, tool_name: str, arguments: dict)
     return result_text
 
 async def run_conversation(session: ClientSession, openai_tools: list[dict], user_input: str) -> str:
+    """Run one conversation turn: send user input to the LLM, execute any tool calls, and return the final answer.
+
+    Args:
+        session: Active MCP client session for tool execution.
+        openai_tools: Tool definitions in OpenAI function-calling format.
+        user_input: The user's message for this turn.
+
+    Returns:
+        The LLM's final text response after any tool calls are resolved.
+    """
+    
     logger.info(
         f"{'='*60}\n"
         f"[Orcherstrator] New conversation turn\n"
@@ -87,6 +109,7 @@ async def run_conversation(session: ClientSession, openai_tools: list[dict], use
     return final_text
 
 async def main():
+    """Start the MCP server, discover tools, and run an interactive chat loop."""
     
     async with stdio_client(SERVER_PARAMS) as (read, write):
         async with ClientSession(read, write) as session:
